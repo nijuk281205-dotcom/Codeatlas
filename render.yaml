@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: codeatlas
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: CODEATLAS_MAX_FILES
+        value: "3000"
+      # Optional: add ANTHROPIC_API_KEY in the Render dashboard to enable AI explanations.

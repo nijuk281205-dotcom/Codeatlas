@@ -1,0 +1,144 @@
+{
+  "callgraph": {
+    "all_edges": {
+      "static_edges": 19,
+      "truth_edges": 19,
+      "true_positive": 19,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "exact": {
+      "static_edges": 12,
+      "truth_edges": 19,
+      "true_positive": 12,
+      "precision": 1.0,
+      "recall": 0.632
+    },
+    "inferred": {
+      "static_edges": 6,
+      "truth_edges": 19,
+      "true_positive": 6,
+      "precision": 1.0,
+      "recall": 0.316
+    },
+    "heuristic": {
+      "static_edges": 1,
+      "truth_edges": 19,
+      "true_positive": 1,
+      "precision": 1.0,
+      "recall": 0.053
+    },
+    "without_heuristic": {
+      "static_edges": 18,
+      "truth_edges": 19,
+      "true_positive": 18,
+      "precision": 1.0,
+      "recall": 0.947
+    },
+    "missed": [],
+    "extra_static_only": []
+  },
+  "explain": {
+    "heuristic": {
+      "functions": 19,
+      "claims": 38,
+      "unsupported_claims": 0,
+      "hallucination_rate": 0.0,
+      "mean_precision": 1.0,
+      "mean_recall": 1.0
+    },
+    "note": "No LLM configured: only the heuristic baseline was run. Set ANTHROPIC_API_KEY (or CODEATLAS_LLM=ollama) and re-run to fill the ai_only vs grounded ablation."
+  },
+  "scale": [
+    {
+      "package": "json",
+      "files": 5,
+      "loc": 1143,
+      "functions": 23,
+      "call_edges": 13,
+      "seconds": 0.017,
+      "loc_per_sec": 67034
+    },
+    {
+      "package": "unittest",
+      "files": 13,
+      "loc": 5644,
+      "functions": 407,
+      "call_edges": 407,
+      "seconds": 0.122,
+      "loc_per_sec": 46410
+    },
+    {
+      "package": "email",
+      "files": 29,
+      "loc": 8752,
+      "functions": 528,
+      "call_edges": 500,
+      "seconds": 0.145,
+      "loc_per_sec": 60288
+    },
+    {
+      "package": "asyncio",
+      "files": 33,
+      "loc": 11791,
+      "functions": 967,
+      "call_edges": 981,
+      "seconds": 0.274,
+      "loc_per_sec": 43079
+    },
+    {
+      "package": "logging",
+      "files": 3,
+      "loc": 4421,
+      "functions": 258,
+      "call_edges": 249,
+      "seconds": 0.102,
+      "loc_per_sec": 43405
+    },
+    {
+      "package": "http",
+      "files": 5,
+      "loc": 4930,
+      "functions": 244,
+      "call_edges": 290,
+      "seconds": 0.122,
+      "loc_per_sec": 40249
+    },
+    {
+      "package": "xml",
+      "files": 22,
+      "loc": 7168,
+      "functions": 711,
+      "call_edges": 438,
+      "seconds": 0.157,
+      "loc_per_sec": 45686
+    },
+    {
+      "package": "concurrent",
+      "files": 5,
+      "loc": 1526,
+      "functions": 96,
+      "call_edges": 81,
+      "seconds": 0.024,
+      "loc_per_sec": 64386
+    },
+    {
+      "package": "importlib",
+      "files": 24,
+      "loc": 5259,
+      "functions": 441,
+      "call_edges": 274,
+      "seconds": 0.082,
+      "loc_per_sec": 64075
+    },
+    {
+      "package": "multiprocessing",
+      "files": 23,
+      "loc": 7348,
+      "functions": 628,
+      "call_edges": 585,
+      "seconds": 0.138,
+      "loc_per_sec": 53087
+    }
+  ]
+}

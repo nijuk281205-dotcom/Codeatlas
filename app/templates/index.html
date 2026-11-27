@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeAtlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+</head>
+<body data-llm="{{ llm }}">
+<div class="shell">
+
+  <nav class="rail" aria-label="Views">
+    <div class="mark" title="CodeAtlas">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".6"/><circle cx="16" cy="16" r="4" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".35"/><circle cx="22" cy="10" r="2.4" fill="var(--amber)"/></svg>
+    </div>
+    <button class="rail-btn active" data-view="overview" disabled>
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Overview</button>
+    <button class="rail-btn" data-view="graph" disabled>
+      <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7l8 1M7 8l4 8M17 10l-4 6"/></svg>Call graph</button>
+    <button class="rail-btn" data-view="arch" disabled>
+      <svg viewBox="0 0 24 24"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5L12 21l9-4.5"/></svg>Architecture</button>
+    <button class="rail-btn" data-view="functions" disabled>
+      <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Functions</button>
+    <button class="rail-btn" data-view="impact" disabled>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10"/></svg>Impact</button>
+    <button class="rail-btn" data-view="ask" disabled>
+      <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Ask</button>
+  </nav>
+
+  <header class="topbar">
+    <div class="proj"><span id="proj-name">No project loaded</span><span id="proj-meta" class="muted"></span></div>
+    <div class="top-right">
+      <span id="llm-pill" class="pill" title="Which model writes explanations"></span>
+      <button id="btn-new" class="ghost" hidden>Load another</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div id="toast" role="alert" hidden></div>
+
+    <section id="view-welcome" class="view welcome">
+      <div class="welcome-copy">
+        <h1>Read an unfamiliar codebase in minutes, not days.</h1>
+        <p class="lede">CodeAtlas maps how a Python project fits together: which functions call which, how modules depend on each other, and what its architecture probably is. Explanations from the AI are checked against that map.</p>
+      </div>
+      <div class="loaders">
+        <label id="drop" class="drop" tabindex="0">
+          <input type="file" id="file" multiple accept=".zip,.py" hidden>
+          <strong>Drop a .zip or .py files here</strong>
+          <span class="muted">or click to choose files</span>
+        </label>
+        <form id="gh-form" class="gh">
+          <label for="gh">Or clone from GitHub</label>
+          <div class="row"><input id="gh" placeholder="https://github.com/owner/repo" autocomplete="off"><button type="submit">Clone and analyse</button></div>
+        </form>
+        <div class="sample">
+          <span class="muted">Just looking around?</span>
+          <button id="btn-sample" class="ghost">Open the sample shop project</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-overview" class="view" hidden></section>
+
+    <section id="view-graph" class="view view-graph" hidden>
+      <div class="toolbar">
+        <input id="graph-filter" type="search" placeholder="Filter functions" aria-label="Filter functions">
+        <label class="inline">Colour by
+          <select id="color-by"><option value="layer">Layer</option><option value="module">Module</option></select></label>
+        <label class="inline">Layout
+          <select id="layout"><option value="cose">Clustered</option><option value="breadthfirst">Call hierarchy</option><option value="concentric">By connections</option></select></label>
+        <button id="btn-fit" class="ghost">Fit to screen</button>
+        <span id="legend" class="legend"></span>
+      </div>
+      <div id="cy" aria-label="Call graph"></div>
+      <p class="hint">Solid lines are calls the analyser is sure about. Dashed lines are best guesses. Select a function to see its neighbours and details.</p>
+    </section>
+
+    <section id="view-arch" class="view" hidden></section>
+
+    <section id="view-functions" class="view" hidden>
+      <div class="toolbar"><input id="fn-filter" type="search" placeholder="Search by name or module" aria-label="Search functions"></div>
+      <table class="grid" id="fn-table"></table>
+    </section>
+
+    <section id="view-impact" class="view" hidden>
+      <h2>If I change this function, what could break?</h2>
+      <form id="impact-form" class="row">
+        <input id="impact-fn" list="fn-options" placeholder="Start typing a function name" autocomplete="off" aria-label="Function">
+        <datalist id="fn-options"></datalist>
+        <button type="submit">Check impact</button>
+      </form>
+      <div id="impact-out"></div>
+      <h2 class="spaced">Which code belongs to a feature?</h2>
+      <form id="trace-form" class="row">
+        <input id="feature" placeholder="A word from the feature, such as discount" autocomplete="off" aria-label="Feature keyword">
+        <button type="submit">Trace feature</button>
+      </form>
+      <div id="trace-out"></div>
+    </section>
+
+    <section id="view-ask" class="view view-ask" hidden>
+      <div id="chat" aria-live="polite"></div>
+      <div id="suggest" class="suggest"></div>
+      <form id="ask-form" class="row ask-row">
+        <input id="q" placeholder="Ask about the code in plain English" autocomplete="off" aria-label="Question">
+        <button type="submit">Ask</button>
+      </form>
+    </section>
+  </main>
+
+  <aside class="inspector" id="inspector" aria-label="Function details"></aside>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
