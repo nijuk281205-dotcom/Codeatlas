@@ -38,7 +38,7 @@ const nodeColor = (m) => (S.color === "layer" ? LAYER_COLOR[layerOf(m)] || LAYER
 const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 /* ---------- loading ---------- */
-function busy(on) { $$("#btn-sample,#gh-form button,#drop").forEach((e) => { if (e.disabled !== undefined) e.disabled = on; }); }
+function busy(on) { $$("#btn-sample,#gh-form button,#paste-form button,#drop").forEach((e) => { if (e.disabled !== undefined) e.disabled = on; }); }
 async function load(promise) {
   busy(true); toast("Analysing the code...", "info");
   try {
@@ -60,6 +60,43 @@ async function load(promise) {
 $("#btn-sample").onclick = () => load(api("/api/analyze/sample", { method: "POST" }));
 $("#gh-form").onsubmit = (e) => { e.preventDefault(); const url = $("#gh").value.trim();
   if (!url) return toast("Paste a GitHub repository URL first."); load(api("/api/analyze/github", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) })); };
+const EXAMPLE = `class Library:
+    def __init__(self):
+        self.books = {}
+
+    def add(self, title, copies):
+        self.books[title] = self.books.get(title, 0) + copies
+        log("added " + title)
+
+    def lend(self, title):
+        if self.books.get(title, 0) < 1:
+            raise ValueError("not available")
+        self.books[title] -= 1
+        log("lent " + title)
+        return fine_for(title)
+
+
+def fine_for(title):
+    return 0 if len(title) < 20 else 5
+
+
+def log(message):
+    print("[library]", message)
+
+
+def main():
+    lib = Library()
+    lib.add("Clean Code", 2)
+    print(lib.lend("Clean Code"))
+
+
+if __name__ == "__main__":
+    main()
+`;
+$("#paste-form").onsubmit = (e) => { e.preventDefault(); const code = $("#paste-code").value;
+  if (!code.trim()) return toast("Paste some Python code first.");
+  load(api("/api/analyze/code", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, filename: $("#paste-name").value.trim() }) })); };
+$("#btn-example").onclick = () => { $("#paste-code").value = EXAMPLE; $("#paste-name").value = "library_demo.py"; $("#paste-code").scrollTop = 0; $("#paste-code").focus(); };
 function upload(files) {
   if (!files.length) return;
   const fd = new FormData(); [...files].forEach((f) => fd.append("files", f));

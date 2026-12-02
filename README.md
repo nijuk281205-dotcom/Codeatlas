@@ -12,7 +12,7 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -r requirements.txt
 python run.py                                          # open http://127.0.0.1:8000
 ```
-Click **Analyse sample project**, or upload a `.zip`/`.py` files, or paste a GitHub URL (needs `git`).
+Click **Open the sample project**, upload `.zip`/`.py` files, paste a GitHub URL (needs `git`), or **paste Python code** straight into the text box (one file, up to 300,000 characters).
 
 Optional LLM (without it everything works; explanations fall back to the deterministic heuristic engine):
 ```bash
@@ -55,6 +55,6 @@ For real numbers, run it on larger projects: `python eval/evaluate.py --entry <p
 app/        analyzer, graph, architecture, explain, qa, service, main (FastAPI), templates/, static/
 eval/       evaluate.py (+ RESULTS.md after running)
 samples/    shop/ - small layered demo app (has dead code, constructor chains, a heuristic edge)
-tests/      21 unit tests (stdlib unittest)
+tests/      24 unit tests (stdlib unittest)
 docs/       PROJECT_NOTES.md - objectives, research gap, evaluation plan, roadmap, viva Q&A
 ```

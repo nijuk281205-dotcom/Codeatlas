@@ -1,6 +1,7 @@
 """Project registry + ingestion (folder, zip upload, GitHub URL). No web-framework imports here."""
 from __future__ import annotations
 
+import ast
 import io
 import os
 from collections import OrderedDict
@@ -86,6 +87,30 @@ def from_files(files: list) -> Analysis:
             with open(os.path.join(dest, safe), "wb") as f:
                 f.write(data)
     return register("uploaded files", dest, "file upload", dest)
+
+
+MAX_CODE_CHARS = 300_000
+
+
+def from_code(code: str, filename: str = "") -> Analysis:
+    """Analyse Python source pasted into the page. Validated first so the user gets a friendly message."""
+    code = code or ""
+    if not code.strip():
+        raise ValueError("Paste some Python code first.")
+    if len(code) > MAX_CODE_CHARS:
+        raise ValueError("The pasted code is too large (300,000 characters max). Upload it as a zip file instead.")
+    try:
+        ast.parse(code)
+    except SyntaxError as e:
+        raise ValueError(f"This does not look like valid Python 3: {e.msg} on line {e.lineno}. Fix it and try again.")
+    except ValueError:
+        raise ValueError("The pasted text contains characters that Python source cannot hold (for example null bytes).")
+    stem = re.sub(r"[^A-Za-z0-9_-]", "_", os.path.splitext(os.path.basename((filename or "").strip()))[0]).strip("_") or "snippet"
+    dest = os.path.join(WORKDIR, uuid.uuid4().hex)
+    os.makedirs(dest)
+    with open(os.path.join(dest, stem + ".py"), "w", encoding="utf-8") as f:
+        f.write(code)
+    return register(f"pasted: {stem}.py", dest, "pasted code", dest)
 
 
 def from_github(url: str) -> Analysis:

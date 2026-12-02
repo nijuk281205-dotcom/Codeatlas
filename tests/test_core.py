@@ -115,6 +115,17 @@ class ServiceTests(unittest.TestCase):
         with zipfile.ZipFile(b, "w") as z: z.writestr("../evil.py", "x=1")
         with self.assertRaises(ValueError): service.from_zip("x.zip", b.getvalue())
 
+    def test_pasted_code_is_analysed(self):
+        a = service.from_code("def helper():\n    return 1\n\ndef main():\n    return helper()\n", "my demo.py")
+        self.assertIn("my_demo.main", a.cg.p.funcs); self.assertTrue(a.cg.calls.has_edge("my_demo.main", "my_demo.helper"))
+        service.PROJECTS.pop(a.id, None)
+
+    def test_pasted_code_errors_are_friendly(self):
+        with self.assertRaises(ValueError) as c: service.from_code("def broken(:\n    pass\n")
+        self.assertIn("line 1", str(c.exception))
+        with self.assertRaises(ValueError): service.from_code("   \n")
+        with self.assertRaises(ValueError): service.from_code("x = 1\n" * 100_000)
+
     def test_github_url_validation(self):
         with self.assertRaises(ValueError): service.from_github("https://evil.com/x/y; rm -rf /")
 

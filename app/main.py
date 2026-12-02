@@ -43,6 +43,11 @@ class GithubReq(BaseModel):
     url: str
 
 
+class CodeReq(BaseModel):
+    code: str
+    filename: str = ""
+
+
 class AskReq(BaseModel):
     question: str
 
@@ -92,6 +97,12 @@ async def analyze_upload(request: Request, files: list[UploadFile] = File(...)):
     if len(blobs) == 1 and blobs[0][0].lower().endswith(".zip"):
         return _run(service.from_zip, blobs[0][0], blobs[0][1])
     return _run(service.from_files, blobs)
+
+
+@app.post("/api/analyze/code")
+def analyze_code(req: CodeReq, request: Request):
+    _limit(request, "analyze")
+    return _run(service.from_code, req.code, req.filename)
 
 
 @app.post("/api/analyze/github")

@@ -76,6 +76,9 @@ input::placeholder{color:var(--ink-2);opacity:.8}
 .drop.over{background:var(--surface);border-style:solid}
 .gh label{display:block;font-weight:600;margin-bottom:6px}
 .sample{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.paste{display:grid;gap:8px}.paste label{font-weight:600}
+.paste textarea{width:100%;min-height:190px;resize:vertical;font:13.5px/1.5 var(--font-code);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;color:var(--ink);tab-size:4}
+.paste input{max-width:360px}
 
 /* overview */
 .ov-head{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end}

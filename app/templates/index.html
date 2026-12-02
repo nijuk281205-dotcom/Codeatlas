@@ -46,7 +46,7 @@
     <section id="view-welcome" class="view welcome">
       <div class="welcome-copy">
         <h1>Read an unfamiliar codebase in minutes, not days.</h1>
-        <p class="lede">CodeAtlas maps how a Python project fits together: which functions call which, how modules depend on each other, and what its architecture probably is. Explanations from the AI are checked against that map.</p>
+        <p class="lede">CodeAtlas maps how a Python project fits together: which functions call which, how modules depend on each other, and what its architecture probably is. Explanations from the AI are checked against that map. Upload files, clone a GitHub repository, or paste code straight into the page.</p>
       </div>
       <div class="loaders">
         <label id="drop" class="drop" tabindex="0">
@@ -57,6 +57,12 @@
         <form id="gh-form" class="gh">
           <label for="gh">Or clone from GitHub</label>
           <div class="row"><input id="gh" placeholder="https://github.com/owner/repo" autocomplete="off"><button type="submit">Clone and analyse</button></div>
+        </form>
+        <form id="paste-form" class="paste">
+          <label for="paste-code">Or paste Python code</label>
+          <input id="paste-name" placeholder="File name, optional (for example app.py)" autocomplete="off" aria-label="File name">
+          <textarea id="paste-code" rows="9" spellcheck="false" placeholder="Paste a Python program here"></textarea>
+          <div class="row"><button type="submit">Analyse pasted code</button><button type="button" id="btn-example" class="ghost">Use an example</button><span class="muted">One file, Python 3, up to 300,000 characters.</span></div>
         </form>
         <div class="sample">
           <span class="muted">Just looking around?</span>
